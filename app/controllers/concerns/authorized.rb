@@ -7,12 +7,18 @@
 # Distributed under terms of the MIT license.
 #
 module Authorized
+  extend ActiveSupport::Concern
+
   def admin?
-    @current_user.role.name == 'admin'
+    current_user&.role&.name == 'admin'
   end
 
   def owner?
-    params[:id].to_i == @current_user.id
+    current_user.present? && params[:id].to_i == current_user.id
+  end
+
+  def authorize_admin!
+    render json: { errors: 'Unauthorized access' }, status: :forbidden unless admin?
   end
 
   def ownership?

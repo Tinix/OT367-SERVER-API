@@ -12,7 +12,7 @@
 #
 FactoryBot.define do
   factory :testimonial do
-    name { 'MyString' }
-    content { 'MyText' }
+    name { Faker::Name.name }
+    content { Faker::Lorem.paragraph }
   end
 end

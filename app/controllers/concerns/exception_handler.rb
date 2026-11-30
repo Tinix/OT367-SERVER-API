@@ -14,21 +14,21 @@ module ExceptionHandler
   included do
     rescue_from ExceptionHandler::AuthenticationError, with: :handle_unauthenticated
     rescue_from ActiveRecord::RecordNotFound do |e|
-      render json: { message: e.message }, status: :not_found
+      render json: { errors: e.message }, status: :not_found
     end
     rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
     rescue_from ActionController::ParameterMissing do |e|
-      render json: { error: e.message }, status: :bad_request
+      render json: { errors: e.message }, status: :bad_request
     end
   end
 
   private
 
   def handle_unauthenticated
-    render json: { ok: false }, status: :unauthorized
+    render json: { errors: 'Invalid email or password' }, status: :unauthorized
   end
 
-  def handle_record_invalid(errors)
-    render json: { message: errors.message }, status: :unprocessable_entity
+  def handle_record_invalid(exception)
+    render json: { errors: exception.record.errors }, status: :unprocessable_entity
   end
 end

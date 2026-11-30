@@ -17,7 +17,7 @@
 #
 FactoryBot.define do
   factory :category do
-    name { 'MyString' }
-    description { 'MyString' }
+    name { Faker::Lorem.unique.word.ljust(3, 'x') }
+    description { Faker::Lorem.sentence }
   end
 end

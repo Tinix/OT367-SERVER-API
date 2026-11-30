@@ -7,24 +7,34 @@
 # Distributed under terms of the MIT license.
 #
 module Authenticable
+  extend ActiveSupport::Concern
+
   def current_user
-    @current_user ||= User.find_by(token: request.headers['Authorization'])
+    return @current_user if defined?(@current_user)
+
+    @current_user = user_from_token
   end
 
   def authenticate_with_token!
-    return if current_user.blank?
+    return if current_user.present?
 
-    render json: { errors: 'Not authenticated' },
-           status: :forbidden
-    header = request.headers['Authorization']
-    header = header.split(' ').last if header
-    begin
-      @decoded = JsonWebToken.decode(header)
-      @current_user = User.find(@decoded[:user_id])
-    rescue ActiveRecord::RecordNotFound => e
-      render json: { errors: e.message }, status: :unauthorized
-    rescue JWT::DecodeError => e
-      render json: { errors: e.message }, status: :unauthorized
-    end
+    render json: { errors: 'Not authenticated' }, status: :unauthorized
+  end
+
+  private
+
+  def user_with_token(user)
+    { user: UserSerializer.new(user).serializable_hash,
+      token: JsonWebToken.encode(user_id: user.id) }
+  end
+
+  def user_from_token
+    token = request.headers['Authorization']&.split&.last
+    return if token.blank?
+
+    decoded = JsonWebToken.decode(token)
+    User.kept.find_by(id: decoded[:user_id])
+  rescue JWT::DecodeError
+    nil
   end
 end

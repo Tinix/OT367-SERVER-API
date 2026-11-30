@@ -42,5 +42,5 @@ class User < ApplicationRecord
 
   validates :first_name, presence: true, length: { in: 2..15 }
   validates :last_name, presence: true, length: { in: 2..15 }
-  validates :password, presence: true, length: { in: 6..15 }
+  validates :password, length: { in: 6..15 }, allow_nil: true
 end

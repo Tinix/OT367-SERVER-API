@@ -33,6 +33,6 @@ class Announcement < ApplicationRecord
   validate :check_image_presence
 
   def check_image_presence
-    add_error(:image, 'is required') unless image.attached?
+    errors.add(:image, 'is required') unless image.attached?
   end
 end
