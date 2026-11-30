@@ -8,6 +8,7 @@ AllCops:
   SuggestExtensions: false
   Exclude:
     - 'db/**/*'
+    - 'vendor/**/*'
     - 'script/**/*'
     - 'bin/**/*'
     - 'config/**/*'

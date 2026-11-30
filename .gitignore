@@ -39,3 +39,4 @@
 .byebug_history
 
 /coverage
+/vendor/bundle
