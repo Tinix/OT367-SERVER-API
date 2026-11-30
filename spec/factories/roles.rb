@@ -19,5 +19,10 @@ FactoryBot.define do
   factory :role do
     name { Faker::Name.name }
     description { Faker::Lorem.sentence }
+
+    trait :admin do
+      name { 'admin' }
+      description { 'administrator role' }
+    end
   end
 end

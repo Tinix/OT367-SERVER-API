@@ -9,8 +9,10 @@
 module Api
   module V1
     class AnnouncementsController < ApplicationController
+      # GET api/v1/announcements
       def index
-        render json: Announcement.all
+        announcements = Announcement.kept.order(created_at: :desc).page(params[:page])
+        render json: AnnouncementSerializer.new(announcements).serializable_hash
       end
     end
   end

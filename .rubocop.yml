@@ -4,6 +4,8 @@ require:
   - rubocop-rspec
 
 AllCops:
+  NewCops: enable
+  SuggestExtensions: false
   Exclude:
     - 'db/**/*'
     - 'script/**/*'
@@ -11,7 +13,7 @@ AllCops:
     - 'config/**/*'
     - 'lib/tasks/auto_annotate_models.rake'
 
-Metrics/LineLength:
+Layout/LineLength:
   Max: 100
 
 Metrics/BlockLength:
@@ -24,4 +26,18 @@ Lint/AmbiguousBlockAssociation:
     - spec/**/*
 
 Style/Documentation:
+  Enabled: false
+
+RSpec/MultipleExpectations:
+  Max: 2
+
+RSpec/ExampleLength:
+  Max: 8
+
+# Explicit spec types are kept on purpose: helpers are included by type.
+RSpec/Rails/InferredSpecType:
+  Enabled: false
+
+# The app has a single locale; validation messages stay inline.
+Rails/I18nLocaleTexts:
   Enabled: false

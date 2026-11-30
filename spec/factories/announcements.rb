@@ -23,7 +23,15 @@
 #
 FactoryBot.define do
   factory :announcement do
-    name { 'MyString' }
-    content { 'MyText' }
+    name { Faker::Lorem.sentence(word_count: 3) }
+    content { Faker::Lorem.paragraph }
+    category
+
+    after(:build) do |announcement|
+      announcement.image.attach(
+        io: Rails.root.join('spec/factories_files/test.png').open,
+        filename: 'test.png', content_type: 'image/png'
+      )
+    end
   end
 end
