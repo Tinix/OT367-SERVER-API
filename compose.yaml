@@ -1,0 +1,42 @@
+# Runs the production image of the API together with PostgreSQL.
+#   docker compose up --build
+# The API is served on http://localhost:3000
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ot367_server
+      POSTGRES_PASSWORD: ${OT367_SERVER_DATABASE_PASSWORD:-postgres}
+      POSTGRES_DB: ot367_server_production
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ot367_server"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://ot367_server:${OT367_SERVER_DATABASE_PASSWORD:-postgres}@db:5432/ot367_server_production
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-change_me_in_production_0123456789abcdef0123456789abcdef}
+      JWT_SECRET: ${JWT_SECRET:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-password123}
+      ACTIVE_STORAGE_SERVICE: ${ACTIVE_STORAGE_SERVICE:-local}
+      RAILS_FORCE_SSL: ${RAILS_FORCE_SSL:-false}
+      MAIL_DELIVERY_METHOD: ${MAIL_DELIVERY_METHOD:-test}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+      RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
+    ports:
+      - "3000:3000"
+    volumes:
+      - storage_data:/rails/storage
+
+volumes:
+  postgres_data:
+  storage_data:

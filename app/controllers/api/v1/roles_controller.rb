@@ -9,56 +9,58 @@
 module Api
   module V1
     class RolesController < ApplicationController
+      before_action :authenticate_with_token!
+      before_action :authorize_admin!
       before_action :set_role, only: %i[show update destroy]
-      # GET /roles
-      def index
-        @roles = Role.kept
 
-        render json: RoleSerializer.new(@roles).serializable_hash
+      # GET api/v1/roles
+      def index
+        render json: RoleSerializer.new(Role.kept).serializable_hash
       end
 
-      # GET /roles/1
+      # GET api/v1/roles/1
       def show
         render json: serialize_role
       end
 
-      # POST /roles
+      # POST api/v1/roles
       def create
         @role = Role.new(role_params)
 
         if @role.save
-          render json: serializable_role, status: :created
+          render json: serialize_role, status: :created
         else
-          render json: @role.errors, status: :unprocessable_entity
+          render json: { errors: @role.errors }, status: :unprocessable_entity
         end
       end
 
-      # PATCH/PUT /roles/1
+      # PATCH/PUT api/v1/roles/1
       def update
         if @role.update(role_params)
           render json: serialize_role
         else
-          render json: @role.errors, status: :unprocessable_entity
+          render json: { errors: @role.errors }, status: :unprocessable_entity
         end
       end
 
-      # DELETE /roles/1
+      # DELETE api/v1/roles/1
       def destroy
         @role.discard
+        head :no_content
       end
 
       private
 
       def set_role
-        @role = Role.kept.find(params[id])
+        @role = Role.kept.find(params[:id])
       end
 
-      def roles_params
+      def role_params
         params.require(:role).permit(:name, :description)
       end
 
       def serialize_role
-        RoleSerializer.new(@role).serializable_hash.to_json
+        RoleSerializer.new(@role).serializable_hash
       end
     end
   end

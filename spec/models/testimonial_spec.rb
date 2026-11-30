@@ -13,5 +13,20 @@
 require 'rails_helper'
 
 RSpec.describe Testimonial, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  subject { build(:testimonial) }
+
+  describe 'factory' do
+    it { is_expected.to be_valid }
+  end
+
+  describe 'associations' do
+    it { is_expected.to have_one_attached(:image) }
+  end
+
+  describe 'validations' do
+    it { is_expected.to validate_presence_of(:name) }
+    it { is_expected.to validate_length_of(:name).is_at_least(2) }
+    it { is_expected.to validate_presence_of(:content) }
+    it { is_expected.to validate_length_of(:content).is_at_least(2) }
+  end
 end

@@ -33,7 +33,7 @@ FactoryBot.define do
 
     after(:build) do |announcement|
       announcement.image.attach(
-        io: File.open(Rails.root.join('spec/factories_files/test.png')),
+        io: Rails.root.join('spec/factories_files/test.png').open,
         filename: 'test.png', content_type: 'image/png'
       )
     end

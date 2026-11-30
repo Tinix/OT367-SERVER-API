@@ -31,6 +31,7 @@ class Slide < ApplicationRecord
 
   # Validations
   validates :order, presence: true, numericality: { only_integer: true, greater_than: 0 }
+  validate :check_image_presence
 
   def check_image_presence
     errors.add(:image, 'is required') unless image.attached?

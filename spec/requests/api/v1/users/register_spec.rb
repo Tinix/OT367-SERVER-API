@@ -8,7 +8,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe '/users', type: :request do
+RSpec.describe 'POST /api/v1/auth/register', type: :request do
   let(:valid_attributes) { attributes_for(:user) }
 
   let(:invalid_attributes) { attributes_for(:user).merge(first_name: nil) }
@@ -38,6 +38,21 @@ RSpec.describe '/users', type: :request do
              headers: valid_headers, as: :json
         expect(response.content_type).to match(a_string_including('application/json'))
       end
+
+      it 'returns a token for the new user' do
+        post api_v1_auth_register_url,
+             params: { user: valid_attributes },
+             headers: valid_headers, as: :json
+        expect(JsonWebToken.decode(response.parsed_body['token'])[:user_id]).to eq(User.last.id)
+      end
+
+      it 'enqueues the signup email' do
+        expect do
+          post api_v1_auth_register_url,
+               params: { user: valid_attributes },
+               headers: valid_headers, as: :json
+        end.to have_enqueued_mail(UserNotifierMailer, :send_signup_email)
+      end
     end
 
     context 'with invalid parameters' do
@@ -52,7 +67,7 @@ RSpec.describe '/users', type: :request do
         expect do
           post api_v1_auth_register_url,
                params: { user: invalid_attributes }, as: :json
-        end.to change(User, :count).by(0)
+        end.not_to change(User, :count)
       end
 
       it 'renders a JSON response with errors for the new user' do

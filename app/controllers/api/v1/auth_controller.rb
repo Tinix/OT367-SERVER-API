@@ -9,33 +9,20 @@
 module Api
   module V1
     class AuthController < ApplicationController
-      before_action :login_params, only: [:create]
-      before_action :user, only: [:create]
-
       # POST api/v1/auth/login
       def create
-        raise ActionController::Unauthorized unless auth_user
+        user = User.kept.find_by(email: login_params[:email].to_s.downcase)
+        unless user&.authenticate(login_params[:password])
+          raise ExceptionHandler::AuthenticationError
+        end
 
-        render json: serialize_user, status: :created
+        render json: user_with_token(user), status: :ok
       end
 
       private
 
-      def auth_user
-        @user.authenticate(params[:password])
-      end
-
       def login_params
-        params.require(:login).permit(:email, :password)
-      end
-
-      def user
-        @user = User.find_by(email: params.require(:email))
-        render json: { error: 'User not found' }, status: :not_found unless @user
-      end
-
-      def serialize_user
-        UserSerializer.new(@user).serializable_hash.to_json
+        params.require(:user).permit(:email, :password)
       end
     end
   end

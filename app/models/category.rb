@@ -23,5 +23,5 @@ class Category < ApplicationRecord
 
   # Validations
   validates :name, presence: true, length: { minimum: 3 }
-  validates :description, length: { minimum: 3 }
+  validates :description, length: { minimum: 3 }, allow_blank: true
 end

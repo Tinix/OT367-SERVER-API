@@ -26,19 +26,23 @@
 #
 FactoryBot.define do
   factory :user do
-    first_name { Faker::Name.first_name }
-    last_name { Faker::Name.last_name }
-    password { Faker::Internet.password(min_length: 6) }
-    email { Faker::Internet.email }
+    first_name { Faker::Name.first_name[0, 15].ljust(2, 'x') }
+    last_name { Faker::Name.last_name[0, 15].ljust(2, 'x') }
+    password { Faker::Internet.password(min_length: 6, max_length: 15) }
+    email { Faker::Internet.unique.email }
 
     after(:build) do |user|
       user.image.attach(
-        io: File.open(Rails.root.join('spec/factories_files/user_icon.jpg')),
+        io: Rails.root.join('spec/factories_files/user_icon.jpg').open,
         filename: 'user_icon.jpg',
         content_type: 'image/jpg'
       )
     end
 
     role
+
+    trait :admin do
+      role { Role.find_by(name: 'admin') || association(:role, :admin) }
+    end
   end
 end
